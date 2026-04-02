@@ -75,6 +75,7 @@ public class GameManager : MonoBehaviour
     }
     public async void StartClientRelay(string joinCode)
     {
+        Debug.Log(joinCode + " was entered");
         await UnityServices.InitializeAsync();
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
 

@@ -39,8 +39,8 @@ Material:
     m_Floats:
     - _BlurOffset: 0.002
     - _LinesQuantity: 200
-    - _LinesSpeed: 0.01
+    - _LinesSpeed: -0.0142
     m_Colors:
-    - _Color: {r: 1.1892071, g: 1.1892071, b: 1.1892071, a: 0}
+    - _Color: {r: 2.8299446, g: 2.8299446, b: 2.8299446, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
