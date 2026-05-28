@@ -45,13 +45,13 @@ public class TestLobby : MonoBehaviour
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
         //CreateLobby();
     }
-    public async void CreateLobby()
+    public async void CreateLobby(bool privacyOption)
     {
         try
         {
         string name = "Lobikus";
             CreateLobbyOptions lobbyOptions = new CreateLobbyOptions();
-            lobbyOptions.IsPrivate = true;
+            lobbyOptions.IsPrivate = privacyOption;
 
         Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(name, KeyHolder.MAX_PLAYERS, lobbyOptions);
         hostLobby = lobby;
