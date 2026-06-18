@@ -49,12 +49,25 @@ public class TestLobby : MonoBehaviour
     {
         try
         {
-        string name = "Lobikus";
+            string name = "Lobikus";
             CreateLobbyOptions lobbyOptions = new CreateLobbyOptions();
             lobbyOptions.IsPrivate = privacyOption;
+            lobbyOptions.Player = new Player
+            {
+                Data = new Dictionary<string, PlayerDataObject>
+                {
+                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
+                }
+            };
+            lobbyOptions.Data = new Dictionary<string, DataObject>
+            {
+                {"GameDifficulty", new DataObject(DataObject.VisibilityOptions.Public, "Normal")},
+                {"Discription", new DataObject(DataObject.VisibilityOptions.Public, "Open to everyone!")}
+            };
 
         Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(name, KeyHolder.MAX_PLAYERS, lobbyOptions);
         hostLobby = lobby;
+            ViewPlayers(hostLobby);
             StartCoroutine(LobbyHeartbeatCoroutine());
 #if UNITY_EDITOR 
             Debug.Log($"{lobby.Name} Lobby was created! [id = {lobby.Id}; Joincode = {lobby.LobbyCode}]");
@@ -115,7 +128,17 @@ public class TestLobby : MonoBehaviour
     {
         try
         {
-            await LobbyService.Instance.JoinLobbyByCodeAsync(code);
+            JoinLobbyByCodeOptions options = new JoinLobbyByCodeOptions()
+            {
+                Player = new Player()
+                {
+                    Data = new Dictionary<string, PlayerDataObject>
+                {
+                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
+                }
+                }
+            };
+            await LobbyService.Instance.JoinLobbyByCodeAsync(code, options);
             Debug.Log($"JoinLobbyByCode");
         }
         catch (LobbyServiceException e)
@@ -134,6 +157,15 @@ public class TestLobby : MonoBehaviour
         catch (LobbyServiceException e)
         {
             Debug.Log(e);
+        }
+    }
+
+    private void ViewPlayers(Lobby lobby)
+    {
+        Debug.Log("Players in Lobby" + lobby.Name);
+        foreach (Player player in lobby.Players)
+        {
+            Debug.Log(player.Id);
         }
     }
 }
