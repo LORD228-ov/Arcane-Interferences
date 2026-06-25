@@ -31,8 +31,12 @@ public class TestLobby : MonoBehaviour
             Destroy(this);
         }
     }
-
+    [Header("Logic")]
+    private float pullUpdateRate = 1.1f;
+    private float lobbyHeartbeatRate = 15f;
+    [Header("Lobbies")]
     private Lobby hostLobby;
+    private Lobby joinedLobby;
     private async void Start()
     {
       await UnityServices.InitializeAsync();
@@ -52,21 +56,16 @@ public class TestLobby : MonoBehaviour
             string name = "Lobikus";
             CreateLobbyOptions lobbyOptions = new CreateLobbyOptions();
             lobbyOptions.IsPrivate = privacyOption;
-            lobbyOptions.Player = new Player
-            {
-                Data = new Dictionary<string, PlayerDataObject>
-                {
-                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
-                }
-            };
+            lobbyOptions.Player = GetPlayer();
             lobbyOptions.Data = new Dictionary<string, DataObject>
             {
                 {"GameDifficulty", new DataObject(DataObject.VisibilityOptions.Public, "Normal")},
                 {"Discription", new DataObject(DataObject.VisibilityOptions.Public, "Open to everyone!")}
             };
 
-        Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(name, KeyHolder.MAX_PLAYERS, lobbyOptions);
-        hostLobby = lobby;
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(name, KeyHolder.MAX_PLAYERS, lobbyOptions);
+            hostLobby = lobby;
+            joinedLobby = hostLobby;
             ViewPlayers(hostLobby);
             StartCoroutine(LobbyHeartbeatCoroutine());
 #if UNITY_EDITOR 
@@ -109,6 +108,23 @@ public class TestLobby : MonoBehaviour
         }
     }
 
+    private async void HandleLobbyPullForUpdates()
+    {
+        joinedLobby = await LobbyService.Instance.GetLobbyAsync(joinedLobby.Id);
+    }
+
+    private IEnumerator LobbyPullForUpdatesCoroutine()
+    {
+        if (joinedLobby != null)
+        {
+            while (true)
+            {
+                HandleLobbyPullForUpdates();
+                yield return new WaitForSecondsRealtime(pullUpdateRate);
+            }
+        }
+    }
+
     private IEnumerator LobbyHeartbeatCoroutine()
     {
         if (hostLobby != null)
@@ -116,7 +132,7 @@ public class TestLobby : MonoBehaviour
             while (true)
             {
                 HandleLobbyHeartbeat();
-                yield return new WaitForSecondsRealtime(15f);
+                yield return new WaitForSecondsRealtime(lobbyHeartbeatRate);
             }
         }
         }
@@ -124,22 +140,30 @@ public class TestLobby : MonoBehaviour
     {
         await LobbyService.Instance.SendHeartbeatPingAsync(hostLobby.Id);
     }
+
+    private Player GetPlayer()
+    {
+        return new Player()
+        {
+            Data = new Dictionary<string, PlayerDataObject>
+                {
+                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
+                }
+        };
+    }
     public async void JoinLobbyByCode(string code)
     {
         try
         {
             JoinLobbyByCodeOptions options = new JoinLobbyByCodeOptions()
             {
-                Player = new Player()
-                {
-                    Data = new Dictionary<string, PlayerDataObject>
-                {
-                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
-                }
-                }
+                Player = GetPlayer()
             };
-            await LobbyService.Instance.JoinLobbyByCodeAsync(code, options);
+            Lobby lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(code, options);
+            joinedLobby = lobby;
             Debug.Log($"JoinLobbyByCode");
+            StartCoroutine(LobbyPullForUpdatesCoroutine());
+            ViewPlayers(joinedLobby);
         }
         catch (LobbyServiceException e)
         {
@@ -150,14 +174,36 @@ public class TestLobby : MonoBehaviour
     {
         try
         {
-            //QueryResponse response = await LobbyService.Instance.QueryLobbiesAsync();
-            await LobbyService.Instance.QuickJoinLobbyAsync();
+            QuickJoinLobbyOptions options = new QuickJoinLobbyOptions()
+            {
+                Player = GetPlayer()
+            };
+            await LobbyService.Instance.QuickJoinLobbyAsync(options);
             Debug.Log($"JoinLobbyQuick");
+            StartCoroutine(LobbyPullForUpdatesCoroutine());
+            ViewPlayers(joinedLobby);
         }
         catch (LobbyServiceException e)
         {
             Debug.Log(e);
         }
+    }
+
+    public async void UpdateLobbyDescription(string description)
+    {
+        try
+        {
+            hostLobby = await LobbyService.Instance.UpdateLobbyAsync(hostLobby.Id, new UpdateLobbyOptions
+            {
+                Data = new Dictionary<string, DataObject>
+                {
+                    {"Discription", new DataObject(DataObject.VisibilityOptions.Public, description) }
+                }
+            });
+            joinedLobby = hostLobby;
+            ViewPlayers(joinedLobby);
+        }
+        catch (LobbyServiceException e) { Debug.LogWarning(e); }
     }
 
     private void ViewPlayers(Lobby lobby)
