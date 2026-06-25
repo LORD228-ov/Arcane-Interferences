@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class UIHandler : MonoBehaviour
 {
-    [SerializeField] private TMP_InputField codeEV;
+    [SerializeField] private TMP_InputField lobbyCodeEV;
+    [SerializeField] private TMP_InputField relayCodeEV;
     [SerializeField] private TMP_InputField nicknameEV;
     [SerializeField] private TMP_Dropdown privacyDropDown;
     public static UIHandler Instance;
@@ -15,9 +16,9 @@ public class UIHandler : MonoBehaviour
     }
     public void JoinLobbyCodeTool()
     {
-        if (string.IsNullOrEmpty(codeEV.text)) return;
+        if (string.IsNullOrEmpty(lobbyCodeEV.text)) return;
         if (string.IsNullOrEmpty(nicknameEV.text)) return;
-        TestLobby.Instance.JoinLobbyByCode(codeEV.text);
+        TestLobby.Instance.JoinLobbyByCode(lobbyCodeEV.text);
     }
     public void CreateLobbyPrivacy()
     {
@@ -33,5 +34,16 @@ public class UIHandler : MonoBehaviour
     {
         //return nicknameEV.text;
         return "hostName";
+    }
+
+    public void HostRelayServer()
+    {
+        RelayServerManager.Instance.CreateRelay();
+    }
+
+    public void ConnectRelayServer()
+    {
+        if (string.IsNullOrEmpty(relayCodeEV.text)) return;
+        RelayServerManager.Instance.JoinRelay(relayCodeEV.text);
     }
 }

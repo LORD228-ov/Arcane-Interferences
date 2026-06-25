@@ -178,7 +178,8 @@ public class TestLobby : MonoBehaviour
             {
                 Player = GetPlayer()
             };
-            await LobbyService.Instance.QuickJoinLobbyAsync(options);
+            Lobby lobby = await LobbyService.Instance.QuickJoinLobbyAsync(options);
+            joinedLobby = lobby;
             Debug.Log($"JoinLobbyQuick");
             StartCoroutine(LobbyPullForUpdatesCoroutine());
             ViewPlayers(joinedLobby);
