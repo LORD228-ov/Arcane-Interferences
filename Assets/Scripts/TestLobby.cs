@@ -206,6 +206,18 @@ public class TestLobby : MonoBehaviour
         catch (LobbyServiceException e) { Debug.LogWarning(e); }
     }
 
+    public async void LeaveLobby()
+    {
+        try
+        {
+
+       await LobbyService.Instance.RemovePlayerAsync(joinedLobby.Id, AuthenticationService.Instance.PlayerId);
+        } catch (LobbyServiceException e)
+        {
+            Debug.LogWarning(e);
+        }
+    }
+
     private void ViewPlayers(Lobby lobby)
     {
         Debug.Log("Players in Lobby" + lobby.Name);
