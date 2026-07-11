@@ -3,17 +3,22 @@ using UnityEngine;
 
 public class UIHandler : MonoBehaviour
 {
+    [Header("UI Fields")]
     [SerializeField] private TMP_InputField lobbyCodeEV;
     [SerializeField] private TMP_InputField relayCodeEV;
     [SerializeField] private TMP_InputField nicknameEV;
     [SerializeField] private TMP_Dropdown privacyDropDown;
-    public static UIHandler Instance;
-    private string nickname;
 
-    private void Start()
+    [Header("Logic")]
+    public static UIHandler Instance { get; private set; }
+    private PlayerData playerData;
+
+    private void Awake()
     {
         Instance = this;
+        ShaderManager.Instance.SetFullScreenFeach(false);
     }
+
     public void JoinLobbyCodeTool()
     {
         if (string.IsNullOrEmpty(lobbyCodeEV.text)) return;
@@ -30,10 +35,9 @@ public class UIHandler : MonoBehaviour
         TestLobby.Instance.CreateLobby(priv);
     }
 
-    public string GetNickname()
+    public string GetPlayersUsername()
     {
-        //return nicknameEV.text;
-        return "hostName";
+        return playerData.UserName;
     }
 
     public void HostRelayServer()
@@ -45,5 +49,10 @@ public class UIHandler : MonoBehaviour
     {
         if (string.IsNullOrEmpty(relayCodeEV.text)) return;
         RelayServerManager.Instance.JoinRelay(relayCodeEV.text);
+    }
+
+    public void AuthenticatePlayerData()
+    {
+
     }
 }

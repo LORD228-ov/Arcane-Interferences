@@ -147,7 +147,7 @@ public class TestLobby : MonoBehaviour
         {
             Data = new Dictionary<string, PlayerDataObject>
                 {
-                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetNickname()) }
+                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetPlayersUsername()) }
                 }
         };
     }
