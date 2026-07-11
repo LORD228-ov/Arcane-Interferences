@@ -4,40 +4,47 @@ using UnityEngine;
 public class UIHandler : MonoBehaviour
 {
     [Header("UI Fields")]
+
+    [Header("Server & Lobby Handle")]
     [SerializeField] private TMP_InputField lobbyCodeEV;
-    [SerializeField] private TMP_InputField relayCodeEV;
-    [SerializeField] private TMP_InputField nicknameEV;
+    [SerializeField] private TMP_InputField lobbynameEV;
+    [SerializeField] private TMP_InputField usernameEV;
+    [SerializeField] private TMP_InputField userloginEV;
     [SerializeField] private TMP_Dropdown privacyDropDown;
+
+    [Header("Additional Tools")]
+    [SerializeField] private TMP_InputField relayCodeEV;
+
+    [Header("Canvas")]
+    [SerializeField] private GameObject authentificationCanvas;
+    [SerializeField] private GameObject lobbyCanvas;
 
     [Header("Logic")]
     public static UIHandler Instance { get; private set; }
-    private PlayerData playerData;
+    [SerializeField] private Animator animator;
+
+    [Header("Triggers")]
+    private string toBase = "ToBase";
+    private string toLobbyCreation = "ToLobbyConfig";
 
     private void Awake()
     {
         Instance = this;
-        ShaderManager.Instance.SetFullScreenFeach(false);
     }
 
     public void JoinLobbyCodeTool()
     {
         if (string.IsNullOrEmpty(lobbyCodeEV.text)) return;
-        if (string.IsNullOrEmpty(nicknameEV.text)) return;
         TestLobby.Instance.JoinLobbyByCode(lobbyCodeEV.text);
     }
     public void CreateLobbyPrivacy()
     {
-        //if (string.IsNullOrEmpty(nicknameEV.text)) return;
+        if (string.IsNullOrEmpty(lobbynameEV.text)) return;
         bool priv;
         Debug.Log(privacyDropDown.options[privacyDropDown.value].text);
         if (privacyDropDown.options[privacyDropDown.value].text == "Private") priv = true;
         else priv = false;
-        TestLobby.Instance.CreateLobby(priv);
-    }
-
-    public string GetPlayersUsername()
-    {
-        return playerData.UserName;
+        TestLobby.Instance.CreateLobby(priv, lobbynameEV.text);
     }
 
     public void HostRelayServer()
@@ -51,7 +58,38 @@ public class UIHandler : MonoBehaviour
         RelayServerManager.Instance.JoinRelay(relayCodeEV.text);
     }
 
-    public void AuthenticatePlayerData()
+    public void PushAuthenticatePlayerData()
+    {
+        authentificationCanvas.SetActive(true);
+        lobbyCanvas.SetActive(false);
+    }
+
+    public void CompleteAuthenticatePlayerData()
+    {
+        authentificationCanvas.SetActive(false);
+        lobbyCanvas.SetActive(true);
+    }
+
+    public void UserLogin()
+    {
+        if (string.IsNullOrEmpty(userloginEV.text)) return;
+        if (string.IsNullOrEmpty(usernameEV.text)) return;
+        PlayerData player = new PlayerData() {Login = userloginEV.text, UserName = usernameEV.text};
+        UserManager.Instance.CreateNewUserInstance(player);
+        CompleteAuthenticatePlayerData();
+    }
+    //Lobby Animations
+    public void ToLobbyCreation()
+    {
+        animator.SetTrigger(toLobbyCreation);
+    }
+
+    public void ToBase()
+    {
+        animator.SetTrigger(toBase);
+    }
+
+    public void SetLobbyInfo(string lobbyName, string lobbyCode)
     {
 
     }

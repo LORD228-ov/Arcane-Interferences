@@ -4,9 +4,40 @@ using UnityEngine;
 
 public class UserManager : MonoBehaviour
 {
+
+    //lazy singleton
+    public static UserManager Instance
+    {
+        get
+        {
+            if (subinstance == null)
+            {
+                subinstance = FindFirstObjectByType<UserManager>();
+                return subinstance;
+            }
+            return subinstance;
+        }
+    }
+    private static UserManager subinstance;
+
+    [Header("User Data")]
     private string currentPath => Application.persistentDataPath + "/playerScoreData.json";
     [SerializeField] private PlayerData currentPlayerData;
     private UIHandler handler;
+
+    private void Awake()
+    {
+        if (subinstance != null || subinstance == this)
+        {
+            Destroy(this);
+            return;
+        }
+        else
+        {
+            subinstance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+    }
 
     void Start()
     {
@@ -36,9 +67,8 @@ public class UserManager : MonoBehaviour
         {
             //Load data with path
             string loadedData = File.ReadAllText(currentPath);
-            currentPlayerData = new PlayerData();
-            JsonUtility.FromJsonOverwrite(loadedData, currentPlayerData);
-            Debug.Log("playerData data loaded");
+            currentPlayerData = JsonUtility.FromJson<PlayerData>(loadedData);
+            Debug.Log("playerData data loaded: " + "userName - " + currentPlayerData.UserName + " login - " + currentPlayerData.Login);
         }
         catch
         {
@@ -54,12 +84,20 @@ public class UserManager : MonoBehaviour
             try
             {
                 handler = FindFirstObjectByType<UIHandler>();
-                handler.AuthenticatePlayerData();
+                handler.PushAuthenticatePlayerData();
             }
             catch { Debug.LogWarning("Setter cannot be found in this scene"); }
         }
-        else handler.AuthenticatePlayerData();
+        else handler.PushAuthenticatePlayerData();
     }
+
+    public void CreateNewUserInstance(PlayerData playerData)
+    {
+        currentPlayerData.Login = KeyHolder.DataHasher(playerData.Login);
+        currentPlayerData.UserName = playerData.UserName;
+        SaveCurrentData();
+    }
+    //returns user Data
     public PlayerData GetPlayerInfo()
     {
         if (currentPlayerData.Login != null) return currentPlayerData;

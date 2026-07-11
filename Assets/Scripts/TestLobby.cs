@@ -6,6 +6,7 @@ using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class TestLobby : MonoBehaviour
 {
@@ -49,11 +50,10 @@ public class TestLobby : MonoBehaviour
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
         //CreateLobby();
     }
-    public async void CreateLobby(bool privacyOption)
+    public async void CreateLobby(bool privacyOption, string lobbyName)
     {
         try
         {
-            string name = "Lobikus";
             CreateLobbyOptions lobbyOptions = new CreateLobbyOptions();
             lobbyOptions.IsPrivate = privacyOption;
             lobbyOptions.Player = GetPlayer();
@@ -63,7 +63,7 @@ public class TestLobby : MonoBehaviour
                 {"Discription", new DataObject(DataObject.VisibilityOptions.Public, "Open to everyone!")}
             };
 
-            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(name, KeyHolder.MAX_PLAYERS, lobbyOptions);
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, KeyHolder.MAX_PLAYERS, lobbyOptions);
             hostLobby = lobby;
             joinedLobby = hostLobby;
             ViewPlayers(hostLobby);
@@ -71,6 +71,7 @@ public class TestLobby : MonoBehaviour
 #if UNITY_EDITOR 
             Debug.Log($"{lobby.Name} Lobby was created! [id = {lobby.Id}; Joincode = {lobby.LobbyCode}]");
 #endif
+            UIHandler.Instance.SetLobbyInfo(lobbyName, lobby.LobbyCode);
         } catch (LobbyServiceException e)
         {
             Debug.Log(e);
@@ -99,7 +100,7 @@ public class TestLobby : MonoBehaviour
             Debug.Log($"Lobbies found: {queryResponse.Results.Count}");
             foreach (Lobby lobby in queryResponse.Results)
             {
-                Debug.Log($"{lobby.Name} {lobby.MaxPlayers}");
+                Debug.Log($"Name: {lobby.Name} | Players: {lobby.Players.Count}/{lobby.MaxPlayers}");
             }
         }
         catch (LobbyServiceException e)
@@ -147,7 +148,7 @@ public class TestLobby : MonoBehaviour
         {
             Data = new Dictionary<string, PlayerDataObject>
                 {
-                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UIHandler.Instance.GetPlayersUsername()) }
+                    {"PlayerName", new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, UserManager.Instance.GetPlayerInfo().UserName) }
                 }
         };
     }
@@ -221,10 +222,10 @@ public class TestLobby : MonoBehaviour
 
     private void ViewPlayers(Lobby lobby)
     {
-        Debug.Log("Players in Lobby" + lobby.Name);
+        Debug.Log("Players in Lobby " + lobby.Name);
         foreach (Player player in lobby.Players)
         {
-            Debug.Log(player.Id);
+            Debug.Log(player.Data["PlayerName"].Value);
         }
     }
 }

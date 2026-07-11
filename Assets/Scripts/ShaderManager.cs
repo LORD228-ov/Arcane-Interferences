@@ -21,7 +21,7 @@ public class ShaderManager : MonoBehaviour
 
     private void Awake()
     {
-        if (subinstance != null || subinstance != this)
+        if (subinstance != null || subinstance == this)
         {
             Destroy(this);
             return;

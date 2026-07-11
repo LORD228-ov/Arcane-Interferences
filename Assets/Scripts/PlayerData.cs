@@ -2,5 +2,5 @@
 public struct PlayerData
 {
     public string Login;
-    public string ?UserName;
+    public string UserName;
 }
