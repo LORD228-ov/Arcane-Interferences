@@ -6,6 +6,7 @@ using Unity.Services.Relay.Models;
 using Unity.Netcode;
 using Unity.Networking.Transport.Relay;
 using Unity.Netcode.Transports.UTP;
+using System.Threading.Tasks;
 
 public class RelayServerManager : MonoBehaviour
 {
@@ -35,10 +36,10 @@ public class RelayServerManager : MonoBehaviour
     {
        await UnityServices.InitializeAsync();
 
-       await AuthenticationService.Instance.SignInAnonymouslyAsync();
+       //await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
-    public async void CreateRelay()
+    public async Task<string> CreateRelay()
     {
         try
         {
@@ -56,10 +57,12 @@ public class RelayServerManager : MonoBehaviour
             );
 
             NetworkManager.Singleton.StartHost();
+            return joinCode;
         }
         catch (RelayServiceException e)
         {
             Debug.LogWarning(e);
+            return null;
         }
     }
 

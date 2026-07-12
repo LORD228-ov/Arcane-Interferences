@@ -235,7 +235,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 166322420}
-  - component: {fileID: 166322419}
   - component: {fileID: 166322418}
   m_Layer: 0
   m_Name: System
@@ -257,21 +256,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIHandler
   lobbyCodeEV: {fileID: 0}
-  relayCodeEV: {fileID: 1374497913}
-  nicknameEV: {fileID: 0}
+  lobbynameEV: {fileID: 0}
+  usernameEV: {fileID: 0}
+  userloginEV: {fileID: 0}
   privacyDropDown: {fileID: 0}
---- !u!114 &166322419
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 166322417}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cefbedddf01f3f74fa9076dd420f38cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RelayServerManager
+  activeLobbyMembers: {fileID: 0}
+  activeLobbyName: {fileID: 0}
+  relayCodeEV: {fileID: 1374497913}
+  authentificationCanvas: {fileID: 0}
+  lobbyCanvas: {fileID: 0}
+  activeLobby: {fileID: 0}
+  animator: {fileID: 0}
 --- !u!4 &166322420
 Transform:
   m_ObjectHideFlags: 0

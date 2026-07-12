@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ public class UIHandler : MonoBehaviour
     [SerializeField] private TMP_InputField usernameEV;
     [SerializeField] private TMP_InputField userloginEV;
     [SerializeField] private TMP_Dropdown privacyDropDown;
+    [SerializeField] private TextMeshProUGUI activeLobbyMembers;
+    [SerializeField] private TextMeshProUGUI activeLobbyName;
 
     [Header("Additional Tools")]
     [SerializeField] private TMP_InputField relayCodeEV;
@@ -18,6 +21,7 @@ public class UIHandler : MonoBehaviour
     [Header("Canvas")]
     [SerializeField] private GameObject authentificationCanvas;
     [SerializeField] private GameObject lobbyCanvas;
+    [SerializeField] private GameObject activeLobby;
 
     [Header("Logic")]
     public static UIHandler Instance { get; private set; }
@@ -47,9 +51,20 @@ public class UIHandler : MonoBehaviour
         TestLobby.Instance.CreateLobby(priv, lobbynameEV.text);
     }
 
+    public void UpdateActiveLobbyPlayers(int amountLobbyPlayers, string lobbyName)
+    {
+        activeLobbyMembers.text = amountLobbyPlayers.ToString();
+        activeLobbyName.text = lobbyName.ToString();
+    }
+
+    //public async Task HostRelayServer()
+    //{
+    //   await RelayServerManager.Instance.CreateRelay();
+    //}
+
     public void HostRelayServer()
     {
-        RelayServerManager.Instance.CreateRelay();
+        TestLobby.Instance.StartGame();
     }
 
     public void ConnectRelayServer()
@@ -87,6 +102,12 @@ public class UIHandler : MonoBehaviour
     public void ToBase()
     {
         animator.SetTrigger(toBase);
+    }
+
+    public void ToActiveLobby()
+    {
+        lobbyCanvas.SetActive(false);
+        activeLobby.SetActive(true);
     }
 
     public void SetLobbyInfo(string lobbyName, string lobbyCode)

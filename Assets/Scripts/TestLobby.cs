@@ -5,9 +5,9 @@ using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
+using Unity.VectorGraphics;
 using UnityEngine;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
-
+using UnityEngine.SceneManagement;
 public class TestLobby : MonoBehaviour
 {
     //Lazy singleton
@@ -38,6 +38,7 @@ public class TestLobby : MonoBehaviour
     [Header("Lobbies")]
     private Lobby hostLobby;
     private Lobby joinedLobby;
+    private bool isLobbyHost;
     private async void Start()
     {
       await UnityServices.InitializeAsync();
@@ -60,12 +61,15 @@ public class TestLobby : MonoBehaviour
             lobbyOptions.Data = new Dictionary<string, DataObject>
             {
                 {"GameDifficulty", new DataObject(DataObject.VisibilityOptions.Public, "Normal")},
-                {"Discription", new DataObject(DataObject.VisibilityOptions.Public, "Open to everyone!")}
+                {"Discription", new DataObject(DataObject.VisibilityOptions.Public, "Let's Play!")},
+                {"KEY_START_GAME", new DataObject(DataObject.VisibilityOptions.Member, "0") }
             };
 
             Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, KeyHolder.MAX_PLAYERS, lobbyOptions);
             hostLobby = lobby;
             joinedLobby = hostLobby;
+            isLobbyHost = true;
+            UIHandler.Instance.ToActiveLobby();
             ViewPlayers(hostLobby);
             StartCoroutine(LobbyHeartbeatCoroutine());
 #if UNITY_EDITOR 
@@ -112,6 +116,19 @@ public class TestLobby : MonoBehaviour
     private async void HandleLobbyPullForUpdates()
     {
         joinedLobby = await LobbyService.Instance.GetLobbyAsync(joinedLobby.Id);
+
+        UIHandler.Instance.UpdateActiveLobbyPlayers(joinedLobby.Players.Count, joinedLobby.Name);
+
+        //transition to game with host
+        if (joinedLobby.Data["KEY_START_GAME"].Value != "0")
+        {
+            if (!isLobbyHost)
+            {
+                RelayServerManager.Instance.JoinRelay(joinedLobby.Data["KEY_START_GAME"].Value);
+            }
+
+            joinedLobby = null;
+        }
     }
 
     private IEnumerator LobbyPullForUpdatesCoroutine()
@@ -162,6 +179,7 @@ public class TestLobby : MonoBehaviour
             };
             Lobby lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(code, options);
             joinedLobby = lobby;
+            UIHandler.Instance.ToActiveLobby();
             Debug.Log($"JoinLobbyByCode");
             StartCoroutine(LobbyPullForUpdatesCoroutine());
             ViewPlayers(joinedLobby);
@@ -181,6 +199,7 @@ public class TestLobby : MonoBehaviour
             };
             Lobby lobby = await LobbyService.Instance.QuickJoinLobbyAsync(options);
             joinedLobby = lobby;
+            UIHandler.Instance.ToActiveLobby();
             Debug.Log($"JoinLobbyQuick");
             StartCoroutine(LobbyPullForUpdatesCoroutine());
             ViewPlayers(joinedLobby);
@@ -206,6 +225,32 @@ public class TestLobby : MonoBehaviour
             ViewPlayers(joinedLobby);
         }
         catch (LobbyServiceException e) { Debug.LogWarning(e); }
+    }
+
+    public async void StartGame()
+    {
+        if (isLobbyHost)
+        {
+            try
+            {
+                Debug.Log("Start");
+
+                string relayCode = await RelayServerManager.Instance.CreateRelay();
+
+                Lobby lobby = await LobbyService.Instance.UpdateLobbyAsync(joinedLobby.Id, new UpdateLobbyOptions
+                {
+                    Data = new Dictionary<string, DataObject>
+                    {
+                        { "KEY_START_GAME", new DataObject(DataObject.VisibilityOptions.Member, relayCode) }
+                    }
+                });
+                SceneManager.LoadScene("MainOnline");
+            }
+            catch (LobbyServiceException e)
+            {
+                Debug.LogWarning(e);
+            }
+        }
     }
 
     public async void LeaveLobby()
