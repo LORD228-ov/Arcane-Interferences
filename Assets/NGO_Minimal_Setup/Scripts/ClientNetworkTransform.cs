@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode.Components;
 using UnityEngine;
 
@@ -27,6 +28,22 @@ namespace Unity.Multiplayer.Center.NetcodeForGameObjectsExample
             if (!IsOwner)
                 return;
 
+            //Debug.LogWarning(CameraManager.Instance);
+            StartCoroutine(WaitForCamera());
+
+        }
+        
+        private IEnumerator WaitForCamera()
+        {
+            while (CameraManager.Instance == null)
+            {
+                Debug.Log("Searching camera...");
+                Debug.Log("Found objects: " + FindObjectsByType<CameraManager>(FindObjectsSortMode.None).Length);
+
+                yield return null;
+            }
+
+            Debug.Log("Camera found!");
             CameraManager.Instance.SetTarget(transform);
         }
     }

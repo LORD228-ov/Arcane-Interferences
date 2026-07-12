@@ -72,6 +72,7 @@ public class TestLobby : MonoBehaviour
             UIHandler.Instance.ToActiveLobby();
             ViewPlayers(hostLobby);
             StartCoroutine(LobbyHeartbeatCoroutine());
+            StartCoroutine(LobbyPullForUpdatesCoroutine());
 #if UNITY_EDITOR 
             Debug.Log($"{lobby.Name} Lobby was created! [id = {lobby.Id}; Joincode = {lobby.LobbyCode}]");
 #endif
@@ -115,6 +116,7 @@ public class TestLobby : MonoBehaviour
 
     private async void HandleLobbyPullForUpdates()
     {
+        if (joinedLobby == null) return;
         joinedLobby = await LobbyService.Instance.GetLobbyAsync(joinedLobby.Id);
 
         UIHandler.Instance.UpdateActiveLobbyPlayers(joinedLobby.Players.Count, joinedLobby.Name);
@@ -244,6 +246,8 @@ public class TestLobby : MonoBehaviour
                         { "KEY_START_GAME", new DataObject(DataObject.VisibilityOptions.Member, relayCode) }
                     }
                 });
+                joinedLobby = null;
+
                 SceneManager.LoadScene("MainOnline");
             }
             catch (LobbyServiceException e)

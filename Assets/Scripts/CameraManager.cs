@@ -26,11 +26,11 @@ public class CameraManager : MonoBehaviour
     {
         if (subsidiaryInstance != null && subsidiaryInstance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
+
         subsidiaryInstance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     public void SetTarget(Transform target)
