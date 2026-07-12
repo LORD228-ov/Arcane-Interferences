@@ -14,6 +14,7 @@ public class UIHandler : MonoBehaviour
     [SerializeField] private TMP_Dropdown privacyDropDown;
     [SerializeField] private TextMeshProUGUI activeLobbyMembers;
     [SerializeField] private TextMeshProUGUI activeLobbyName;
+    [SerializeField] private TextMeshProUGUI activeLobbyCode;
 
     [Header("Additional Tools")]
     [SerializeField] private TMP_InputField relayCodeEV;
@@ -55,6 +56,11 @@ public class UIHandler : MonoBehaviour
     {
         activeLobbyMembers.text = amountLobbyPlayers.ToString();
         activeLobbyName.text = lobbyName.ToString();
+    }
+
+    public void SetLobbyCode(string code)
+    {
+        activeLobbyCode.text = code;
     }
 
     //public async Task HostRelayServer()
@@ -108,10 +114,5 @@ public class UIHandler : MonoBehaviour
     {
         lobbyCanvas.SetActive(false);
         activeLobby.SetActive(true);
-    }
-
-    public void SetLobbyInfo(string lobbyName, string lobbyCode)
-    {
-
     }
 }

@@ -76,7 +76,7 @@ public class TestLobby : MonoBehaviour
 #if UNITY_EDITOR 
             Debug.Log($"{lobby.Name} Lobby was created! [id = {lobby.Id}; Joincode = {lobby.LobbyCode}]");
 #endif
-            UIHandler.Instance.SetLobbyInfo(lobbyName, lobby.LobbyCode);
+            UIHandler.Instance.SetLobbyCode(lobby.LobbyCode);
         } catch (LobbyServiceException e)
         {
             Debug.Log(e);
